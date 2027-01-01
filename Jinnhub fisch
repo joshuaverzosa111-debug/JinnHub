@@ -1,0 +1,172 @@
+
+-- JINN HUB | FISCH EDITION V1
+-- GUI prototype for your own Roblox game
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "JinnHubFisch"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(360, 430)
+main.Position = UDim2.new(0.5, -180, 0.5, -215)
+main.BackgroundColor3 = Color3.fromRGB(8, 12, 30)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 14)
+corner.Parent = main
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 55)
+title.BackgroundTransparency = 1
+title.Text = "🌌 JINN HUB"
+title.TextColor3 = Color3.fromRGB(65, 185, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 26
+title.Parent = main
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1, 0, 0, 22)
+subtitle.Position = UDim2.fromOffset(0, 43)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "FISCH EDITION"
+subtitle.TextColor3 = Color3.fromRGB(160, 180, 220)
+subtitle.Font = Enum.Font.Gotham
+subtitle.TextSize = 11
+subtitle.Parent = main
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -20, 0, 28)
+status.Position = UDim2.fromOffset(10, 72)
+status.BackgroundColor3 = Color3.fromRGB(20, 35, 65)
+status.Text = "● JINN HUB READY"
+status.TextColor3 = Color3.fromRGB(90, 220, 160)
+status.Font = Enum.Font.GothamBold
+status.TextSize = 12
+status.Parent = main
+
+local statusCorner = Instance.new("UICorner")
+statusCorner.CornerRadius = UDim.new(0, 7)
+statusCorner.Parent = status
+
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, -20, 1, -155)
+content.Position = UDim2.fromOffset(10, 145)
+content.BackgroundTransparency = 1
+content.Parent = main
+
+local tabs = Instance.new("Frame")
+tabs.Size = UDim2.new(1, -20, 0, 35)
+tabs.Position = UDim2.fromOffset(10, 108)
+tabs.BackgroundTransparency = 1
+tabs.Parent = main
+
+local function makeButton(parent, text, position, size)
+    local button = Instance.new("TextButton")
+    button.Size = size
+    button.Position = position
+    button.BackgroundColor3 = Color3.fromRGB(25, 45, 85)
+    button.TextColor3 = Color3.new(1,1,1)
+    button.Text = text
+    button.TextSize = 13
+    button.Font = Enum.Font.GothamBold
+    button.Parent = parent
+
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 7)
+    c.Parent = button
+
+    return button
+end
+
+local pages = {}
+
+local function createPage(name)
+    local page = Instance.new("Frame")
+    page.Name = name
+    page.Size = UDim2.fromScale(1, 1)
+    page.BackgroundTransparency = 1
+    page.Visible = false
+    page.Parent = content
+    pages[name] = page
+    return page
+end
+
+local function addDemoButton(page, label, y)
+    local button = makeButton(
+        page,
+        label,
+        UDim2.new(0, 0, 0, y),
+        UDim2.new(1, 0, 0, 40)
+    )
+
+    button.MouseButton1Click:Connect(function()
+        status.Text = "Selected: " .. label
+        status.TextColor3 = Color3.fromRGB(90, 190, 255)
+    end)
+end
+
+local fishing = createPage("Fishing")
+addDemoButton(fishing, "AUTO CAST - DEMO", 0)
+addDemoButton(fishing, "AUTO SHAKE - DEMO", 48)
+addDemoButton(fishing, "AUTO REEL - DEMO", 96)
+addDemoButton(fishing, "FISHING STATUS", 144)
+addDemoButton(fishing, "CAST COUNTER", 192)
+
+local collection = createPage("Collection")
+addDemoButton(collection, "FISH COLLECTION", 0)
+addDemoButton(collection, "RARE FISH TRACKER", 48)
+addDemoButton(collection, "BEST CATCH", 96)
+addDemoButton(collection, "CATCH HISTORY", 144)
+
+local inventory = createPage("Inventory")
+addDemoButton(inventory, "ROD COLLECTION", 0)
+addDemoButton(inventory, "BAIT COLLECTION", 48)
+addDemoButton(inventory, "FISH INVENTORY", 96)
+addDemoButton(inventory, "EQUIPMENT", 144)
+
+local extra = createPage("Extra")
+addDemoButton(extra, "NOTIFICATIONS", 0)
+addDemoButton(extra, "SETTINGS", 48)
+addDemoButton(extra, "HIDE MENU", 96)
+
+local tabNames = {"Fishing", "Collection", "Inventory", "Extra"}
+
+for i, name in ipairs(tabNames) do
+    local tab = makeButton(
+        tabs,
+        name,
+        UDim2.new((i-1)*0.25, 0, 0, 0),
+        UDim2.new(0.24, 0, 1, 0)
+    )
+
+    tab.MouseButton1Click:Connect(function()
+        for _, page in pairs(pages) do
+            page.Visible = false
+        end
+        pages[name].Visible = true
+        status.Text = "JINN HUB | " .. string.upper(name)
+    end)
+end
+
+pages.Fishing.Visible = true
+
+local close = makeButton(
+    main,
+    "✕",
+    UDim2.new(1, -38, 0, 10),
+    UDim2.fromOffset(28, 28)
+)
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+print("JINN HUB FISCH EDITION LOADED")
