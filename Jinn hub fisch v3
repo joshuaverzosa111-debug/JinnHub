@@ -1,290 +1,95 @@
 
---==================================================
--- JINN HUB | FISCH GALAXY EDITION V3
--- GUI prototype for your own Roblox experience
---==================================================
+-- JINN HUB | GALAXY EDITION
+-- GUI prototype
 
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "JinnHubGalaxy"
+gui.Name = "JinnGalaxyHub"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local purple = Color3.fromRGB(155, 90, 255)
-local blue = Color3.fromRGB(55, 155, 255)
-local dark = Color3.fromRGB(7, 9, 27)
-local white = Color3.fromRGB(235, 240, 255)
-
-local function create(class, props, parent)
-    local obj = Instance.new(class)
-    for k, v in pairs(props) do
-        obj[k] = v
-    end
-    obj.Parent = parent
-    return obj
+local function corner(obj, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius)
+    c.Parent = obj
 end
 
-local function round(obj, radius)
-    create("UICorner", {
-        CornerRadius = UDim.new(0, radius)
-    }, obj)
+local function stroke(obj, color)
+    local s = Instance.new("UIStroke")
+    s.Color = color
+    s.Thickness = 1.5
+    s.Parent = obj
 end
 
--- Main GUI
-local main = create("Frame", {
-    Size = UDim2.new(0.92, 0, 0, 470),
-    Position = UDim2.new(0.04, 0, 0.5, -235),
-    BackgroundColor3 = dark,
-    BorderSizePixel = 0,
-    Active = true,
-    Draggable = true
-}, gui)
-round(main, 18)
+local purple = Color3.fromRGB(165, 90, 255)
+local dark = Color3.fromRGB(15, 9, 32)
+local white = Color3.fromRGB(235, 220, 255)
 
-create("UIStroke", {
-    Color = purple,
-    Thickness = 2,
-    Transparency = 0.15
-}, main)
+-- Floating icon
+local icon = Instance.new("TextButton")
+icon.Size = UDim2.fromOffset(48, 48)
+icon.Position = UDim2.new(0, 18, 0.5, -24)
+icon.BackgroundColor3 = dark
+icon.Text = "✦"
+icon.TextColor3 = white
+icon.TextSize = 27
+icon.Parent = gui
+corner(icon, 50)
+stroke(icon, purple)
 
--- Galaxy background
-local background = create("Frame", {
-    Size = UDim2.fromScale(1, 1),
-    BackgroundColor3 = Color3.fromRGB(12, 12, 48),
-    BorderSizePixel = 0,
-    ZIndex = 0
-}, main)
-round(background, 18)
+-- Main panel
+local panel = Instance.new("Frame")
+panel.Size = UDim2.fromOffset(250, 220)
+panel.Position = UDim2.new(0.5, -125, 0.5, -110)
+panel.BackgroundColor3 = dark
+panel.Parent = gui
+corner(panel, 14)
+stroke(panel, purple)
 
-local gradient = create("UIGradient", {
-    Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(15, 8, 50)),
-        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(15, 25, 75)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(35, 8, 65))
-    }),
-    Rotation = 35
-}, background)
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.BackgroundTransparency = 1
+title.Text = "✦ JINN HUB GALAXY"
+title.TextColor3 = purple
+title.TextSize = 18
+title.Font = Enum.Font.GothamBold
+title.Parent = panel
 
--- Galaxy stars
-math.randomseed(42)
-for i = 1, 55 do
-    local star = create("Frame", {
-        Size = UDim2.fromOffset(math.random(2, 4), math.random(2, 4)),
-        Position = UDim2.new(math.random(), 0, math.random(), 0),
-        BackgroundColor3 = white,
-        BackgroundTransparency = math.random(10, 55) / 100,
-        BorderSizePixel = 0,
-        ZIndex = 1
-    }, background)
-    round(star, 10)
-end
+local function makeToggle(text, y)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -24, 0, 38)
+    button.Position = UDim2.new(0, 12, 0, y)
+    button.BackgroundColor3 = Color3.fromRGB(39, 24, 65)
+    button.TextColor3 = white
+    button.TextSize = 14
+    button.Font = Enum.Font.GothamBold
+    button.Parent = panel
+    corner(button, 9)
+    stroke(button, purple)
 
--- Header
-local header = create("Frame", {
-    Size = UDim2.new(1, -20, 0, 65),
-    Position = UDim2.fromOffset(10, 5),
-    BackgroundTransparency = 1,
-    ZIndex = 2
-}, main)
-
-create("TextLabel", {
-    Size = UDim2.new(1, -45, 0, 35),
-    BackgroundTransparency = 1,
-    Text = "🌌 JINN HUB",
-    TextColor3 = Color3.fromRGB(130, 190, 255),
-    Font = Enum.Font.GothamBlack,
-    TextSize = 27,
-    TextXAlignment = Enum.TextXAlignment.Left
-}, header)
-
-create("TextLabel", {
-    Size = UDim2.new(1, -45, 0, 20),
-    Position = UDim2.fromOffset(2, 35),
-    BackgroundTransparency = 1,
-    Text = "FISCH • GALAXY EDITION V3",
-    TextColor3 = Color3.fromRGB(190, 160, 255),
-    Font = Enum.Font.GothamBold,
-    TextSize = 10,
-    TextXAlignment = Enum.TextXAlignment.Left
-}, header)
-
-local close = create("TextButton", {
-    Size = UDim2.fromOffset(34, 34),
-    Position = UDim2.new(1, -36, 0, 5),
-    BackgroundColor3 = Color3.fromRGB(100, 35, 80),
-    Text = "✕",
-    TextColor3 = white,
-    TextSize = 18,
-    Font = Enum.Font.GothamBold,
-    ZIndex = 3
-}, header)
-round(close, 10)
-
--- Status
-local status = create("TextLabel", {
-    Size = UDim2.new(1, -20, 0, 30),
-    Position = UDim2.fromOffset(10, 75),
-    BackgroundColor3 = Color3.fromRGB(20, 35, 75),
-    Text = "✦ JINN HUB READY",
-    TextColor3 = Color3.fromRGB(120, 235, 190),
-    Font = Enum.Font.GothamBold,
-    TextSize = 12,
-    ZIndex = 2
-}, main)
-round(status, 8)
-
--- Content area
-local content = create("Frame", {
-    Size = UDim2.new(1, -20, 1, -165),
-    Position = UDim2.fromOffset(10, 160),
-    BackgroundTransparency = 1,
-    ZIndex = 2
-}, main)
-
-local pages = {}
-
-local function makePage(name)
-    local page = create("ScrollingFrame", {
-        Name = name,
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        Visible = false
-    }, content)
-
-    create("UIListLayout", {
-        Padding = UDim.new(0, 9),
-        SortOrder = Enum.SortOrder.LayoutOrder
-    }, page)
-
-    pages[name] = page
-    return page
-end
-
-local function addButton(page, icon, name)
-    local button = create("TextButton", {
-        Size = UDim2.new(1, -5, 0, 48),
-        BackgroundColor3 = Color3.fromRGB(28, 30, 78),
-        Text = icon .. "   " .. name,
-        TextColor3 = white,
-        Font = Enum.Font.GothamBold,
-        TextSize = 14,
-        AutoButtonColor = true
-    }, page)
-    round(button, 10)
-
-    create("UIStroke", {
-        Color = blue,
-        Transparency = 0.65,
-        Thickness = 1
-    }, button)
+    local active = false
+    button.Text = text .. ": OFF"
 
     button.MouseButton1Click:Connect(function()
-        status.Text = "✦ Selected: " .. name
-        status.TextColor3 = Color3.fromRGB(130, 190, 255)
+        active = not active
+        button.Text = text .. (active and ": ON" or ": OFF")
+        button.BackgroundColor3 = active
+            and Color3.fromRGB(75, 35, 115)
+            or Color3.fromRGB(39, 24, 65)
     end)
 
     return button
 end
 
--- Pages
-local fishing = makePage("Fishing")
-addButton(fishing, "🎣", "AUTO CAST - DEMO")
-addButton(fishing, "⚡", "AUTO SHAKE - DEMO")
-addButton(fishing, "🌊", "AUTO REEL - DEMO")
-addButton(fishing, "📊", "FISHING STATUS")
-addButton(fishing, "🔢", "CAST COUNTER")
+makeToggle("AIM ASSIST", 58)
+makeToggle("FOV CIRCLE", 104)
+makeToggle("SMOOTH TRACKING", 150)
 
-local collection = makePage("Collection")
-addButton(collection, "🐟", "FISH COLLECTION")
-addButton(collection, "💎", "RARE FISH TRACKER")
-addButton(collection, "🏆", "BEST CATCH")
-addButton(collection, "📜", "CATCH HISTORY")
-
-local inventory = makePage("Inventory")
-addButton(inventory, "🎒", "FISH INVENTORY")
-addButton(inventory, "🪝", "ROD COLLECTION")
-addButton(inventory, "🪱", "BAIT COLLECTION")
-addButton(inventory, "⭐", "EQUIPMENT")
-
-local extra = makePage("Extra")
-addButton(extra, "🔔", "NOTIFICATIONS")
-addButton(extra, "⚙️", "SETTINGS")
-addButton(extra, "🌌", "GALAXY THEME")
-
--- Navigation tabs
-local nav = create("Frame", {
-    Size = UDim2.new(1, -20, 0, 37),
-    Position = UDim2.fromOffset(10, 115),
-    BackgroundTransparency = 1,
-    ZIndex = 3
-}, main)
-
-local tabs = {
-    {"🎣", "Fishing"},
-    {"🐟", "Collection"},
-    {"🎒", "Inventory"},
-    {"⚙️", "Extra"}
-}
-
-local function showPage(name)
-    for pageName, page in pairs(pages) do
-        page.Visible = pageName == name
-    end
-    status.Text = "✦ " .. string.upper(name)
-end
-
-for i, info in ipairs(tabs) do
-    local tab = create("TextButton", {
-        Size = UDim2.new(0.24, 0, 1, 0),
-        Position = UDim2.new((i - 1) * 0.25, 0, 0, 0),
-        BackgroundColor3 = Color3.fromRGB(35, 35, 90),
-        Text = info[1] .. " " .. info[2],
-        TextColor3 = white,
-        Font = Enum.Font.GothamBold,
-        TextSize = 10,
-        ZIndex = 4
-    }, nav)
-    round(tab, 8)
-
-    tab.MouseButton1Click:Connect(function()
-        showPage(info[2])
-    end)
-end
-
--- Minimize
-local minimized = false
-local minimize = create("TextButton", {
-    Size = UDim2.fromOffset(34, 34),
-    Position = UDim2.new(1, -76, 0, 5),
-    BackgroundColor3 = Color3.fromRGB(40, 65, 115),
-    Text = "−",
-    TextColor3 = white,
-    TextSize = 22,
-    Font = Enum.Font.GothamBold,
-    ZIndex = 3
-}, header)
-round(minimize, 10)
-
-minimize.MouseButton1Click:Connect(function()
-    minimized = not minimized
-    content.Visible = not minimized
-    nav.Visible = not minimized
-    status.Visible = not minimized
-    main.Size = minimized and UDim2.new(0.92, 0, 0, 75)
-        or UDim2.new(0.92, 0, 0, 470)
+-- Floating icon opens/closes menu
+icon.MouseButton1Click:Connect(function()
+    panel.Visible = not panel.Visible
 end)
 
-close.MouseButton1Click:Connect(function()
-    gui:Destroy()
-end)
-
-showPage("Fishing")
-
-print("JINN HUB GALAXY EDITION LOADED")
+print("JINN HUB GALAXY loaded")
