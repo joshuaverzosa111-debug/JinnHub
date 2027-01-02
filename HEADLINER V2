@@ -1,0 +1,118 @@
+
+-- JINN HUB | HEADLINER GALAXY V2
+-- GUI prototype
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "JinnHeadlinerV2"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local purple = Color3.fromRGB(170, 90, 255)
+local dark = Color3.fromRGB(13, 8, 30)
+local white = Color3.fromRGB(240, 225, 255)
+
+local function corner(obj, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius)
+    c.Parent = obj
+end
+
+local function outline(obj)
+    local s = Instance.new("UIStroke")
+    s.Color = purple
+    s.Thickness = 1.5
+    s.Parent = obj
+end
+
+-- Floating icon
+local icon = Instance.new("TextButton")
+icon.Size = UDim2.fromOffset(50, 50)
+icon.Position = UDim2.new(0, 15, 0.5, -25)
+icon.BackgroundColor3 = dark
+icon.Text = "✦"
+icon.TextColor3 = white
+icon.TextSize = 27
+icon.Font = Enum.Font.GothamBold
+icon.Parent = gui
+corner(icon, 50)
+outline(icon)
+
+-- Main panel
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(275, 345)
+main.Position = UDim2.new(0.5, -137, 0.5, -172)
+main.BackgroundColor3 = dark
+main.Parent = gui
+corner(main, 15)
+outline(main)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 42)
+title.BackgroundTransparency = 1
+title.Text = "✦ JINN HUB"
+title.TextColor3 = purple
+title.TextSize = 21
+title.Font = Enum.Font.GothamBold
+title.Parent = main
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1, 0, 0, 20)
+subtitle.Position = UDim2.fromOffset(0, 35)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "HEADLINER GALAXY V2"
+subtitle.TextColor3 = white
+subtitle.TextSize = 10
+subtitle.Font = Enum.Font.Gotham
+subtitle.Parent = main
+
+local settings = {
+    "Aim Assist",
+    "FOV Circle",
+    "Smooth Tracking",
+    "Team Check",
+    "Wall Check",
+    "Unlock All Skins (Visual)"
+}
+
+local function createToggle(name, y)
+    local active = false
+
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -24, 0, 38)
+    button.Position = UDim2.fromOffset(12, y)
+    button.BackgroundColor3 = Color3.fromRGB(36, 23, 62)
+    button.TextColor3 = white
+    button.TextSize = 12
+    button.Font = Enum.Font.GothamBold
+    button.Parent = main
+    corner(button, 9)
+    outline(button)
+
+    local function refresh()
+        button.Text = name .. "  [" .. (active and "ON" or "OFF") .. "]"
+        button.BackgroundColor3 = active
+            and Color3.fromRGB(83, 40, 125)
+            or Color3.fromRGB(36, 23, 62)
+    end
+
+    button.MouseButton1Click:Connect(function()
+        active = not active
+        refresh()
+    end)
+
+    refresh()
+end
+
+for i, name in ipairs(settings) do
+    createToggle(name, 65 + (i - 1) * 43)
+end
+
+-- Floating icon opens and closes menu
+icon.MouseButton1Click:Connect(function()
+    main.Visible = not main.Visible
+end)
+
+print("JINN HUB GALAXY V2 loaded")
